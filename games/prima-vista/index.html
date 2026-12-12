@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08070a">
+  <meta name="robots" content="noindex">
+  <title>Prima Vista</title>
+  <meta name="description" content="Prima Vista: a piano sight-reading trainer. Play from your MIDI keyboard or acoustic piano.">
+  <link rel="icon" href="../../assets/icons/prima-vista.png">
+  <link rel="apple-touch-icon" href="../../assets/icons/prima-vista.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="fonts/bravura-sub.woff2?v=15" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css?v=15">
+  <link rel="stylesheet" href="stage.css?v=15">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <main id="app">
+
+    <!-- Locked door: shown until the promo code PrimaVista is entered -->
+    <section class="screen gate" id="s-gate" hidden>
+      <div class="gate-in plaque"><i class="pl-split" aria-hidden="true"></i>
+        <div class="lock" aria-hidden="true">
+          <svg viewBox="0 0 64 80"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6e2ad"/><stop offset=".55" stop-color="#c9a15a"/><stop offset="1" stop-color="#7d5d2b"/></linearGradient></defs>
+            <path class="shackle" d="M16 36V24a16 16 0 0 1 32 0v12" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round"/>
+            <rect x="6" y="34" width="52" height="42" rx="9" fill="url(#lg)"/><circle cx="32" cy="52" r="5" fill="#2a2014"/><rect x="30" y="54" width="4" height="11" rx="2" fill="#2a2014"/></svg>
+        </div>
+        <p class="eyebrow">Baki Games · Private</p>
+        <h1 class="display">Prima Vista</h1>
+        <p class="lede">This room is by invitation. Enter your code to come in.</p>
+        <form id="gate-form" autocomplete="off">
+          <input id="gate-code" placeholder="Code" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Code">
+          <button class="btn gold" type="submit">Unlock</button>
+        </form>
+        <p class="gate-msg" id="gate-msg" role="status"></p>
+        <a class="quiet" href="../../">Back to Baki Games</a>
+      </div>
+    </section>
+
+    <!-- Intro -->
+    <section class="screen intro" id="s-intro" hidden>
+      <div class="intro-in">
+        <div class="clef-big" aria-hidden="true">&#xE050;</div>
+        <h1 class="display title" aria-label="Prima Vista"><span>Prima</span> <span>Vista</span></h1>
+        <p class="tag">Read it. Play it. The first time.</p>
+        <button class="btn gold big begin" id="begin">Begin</button>
+        <p class="fine" id="intro-fine">Best with a MIDI keyboard in Chrome or Edge. An acoustic piano works through the microphone.</p>
+      </div>
+    </section>
+
+    <!-- Input setup -->
+    <section class="screen setup" id="s-setup" hidden>
+      <header class="bar"><button class="icon-btn" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span></span></header>
+      <div class="setup-in">
+        <p class="eyebrow">Step one</p>
+        <h2 class="display">How will you play?</h2>
+        <div class="choices">
+          <button class="choice" id="pick-midi">
+            <svg viewBox="0 0 64 40" class="ill"><rect x="2" y="6" width="60" height="28" rx="4"/><path d="M10 6v18M18 6v18M26 6v18M34 6v18M42 6v18M50 6v18"/><rect class="bk" x="13" y="6" width="5" height="12"/><rect class="bk" x="21" y="6" width="5" height="12"/><rect class="bk" x="37" y="6" width="5" height="12"/><rect class="bk" x="45" y="6" width="5" height="12"/></svg>
+            <b>MIDI keyboard</b><span>A digital piano or keyboard connected by USB or Bluetooth. Most precise.</span>
+            <em class="status" id="midi-status"></em>
+          </button>
+          <button class="choice" id="pick-mic">
+            <svg viewBox="0 0 64 40" class="ill"><rect x="25" y="3" width="14" height="22" rx="7"/><path d="M19 18a13 13 0 0 0 26 0M32 31v6M24 37h16"/></svg>
+            <b>Acoustic piano</b><span>Your microphone listens and learns how your piano sounds. Chords count when every note is heard.</span>
+            <em class="status" id="mic-status"></em>
+          </button>
+        </div>
+        <div class="tester" id="tester" hidden>
+          <p class="tester-msg" id="tester-msg">Play any key</p><span class="seal" aria-hidden="true">&#10003;</span>
+          <div class="meter" id="mic-meter" hidden><i></i><span class="vu" aria-hidden="true"><span class="needle"></span></span></div>
+          <div class="learn" id="learn" hidden>
+            <div class="ln-dots" id="ln-dots"></div>
+            <div class="ln-note"><small>Play</small><b id="ln-note">C4</b></div>
+            <p class="ln-msg" id="ln-msg">Strike it clearly, then let it ring.</p>
+          </div>
+          <div class="kb-wrap"><svg class="kb" id="kb-test"></svg></div>
+          <section class="prog" id="mic-tips" hidden>
+            <svg class="prog-staff" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H600M0 12H600M0 20H600M0 28H600M0 36H600"/></svg>
+            <header><p class="eyebrow">Before the first note</p><h3>Setting the stage</h3><span class="prog-orn" aria-hidden="true"><i></i><b></b><i></i></span></header>
+            <ol>
+              <li><span class="num">I</span><div><h4>Headphones, if you have them</h4><p>Prima Vista tunes out its own accompaniment. With headphones the microphone hears only your piano.</p></div></li>
+              <li><span class="num">II</span><div><h4>Close to the strings</h4><p>Rest the device on the music stand or the lid, its microphone uncovered.</p></div></li>
+              <li><span class="num">III</span><div><h4>In tune</h4><p>An acoustic piano should sit at A&nbsp;=&nbsp;440&nbsp;Hz. A digital piano always does.</p></div></li>
+              <li><span class="num">IV</span><div><h4>An ear that learns</h4><p>It adapts to your room and to every part of the keyboard, a little sharper each session.</p>
+                <div class="prog-ear" id="prog-ear" role="img" aria-label="What the ear has learned so far"></div><small class="prog-cap" id="prog-cap"></small></div></li>
+            </ol>
+          </section>
+          <div class="ln-actions"><button class="btn ghost" id="ln-skip" hidden>Skip for now</button><button class="btn ghost" id="ln-again" hidden>Learn my piano again</button></div>
+          <button class="btn gold" id="setup-done" disabled>Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Home -->
+    <section class="screen home" id="s-home" hidden>
+      <header class="top">
+        <div class="brand"><span class="mark">&#xE050;</span><span class="word display">Prima Vista</span></div>
+        <div class="top-r">
+          <button class="pill-btn" id="input-pill"><i class="dot"></i><span>Connect</span></button>
+          <button class="icon-btn" id="open-stats" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg></button>
+          <button class="icon-btn" id="open-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+          <button class="me" id="me" aria-label="Account"><span>B</span></button>
+        </div>
+      </header>
+      <div class="home-in">
+        <section class="hero">
+          <div class="hero-l">
+            <p class="eyebrow" id="greet">Good evening</p>
+            <div class="cont" id="cont">
+              <div class="cont-sheet" id="cont-sheet"></div>
+              <div class="cont-info">
+                <small id="cont-ch">Chapter 1</small>
+                <h2 class="display" id="cont-title">Middle C to G</h2>
+                <p id="cont-sub"></p>
+                <div class="stars" id="cont-stars"></div>
+              </div>
+              <div class="cont-go">
+                <button class="btn gold" id="cont-go">Continue</button>
+                <button class="btn ghost" id="open-path">All levels</button>
+              </div>
+            </div>
+          </div>
+          <div class="ring-card">
+            <svg class="ring" viewBox="0 0 120 120"><defs><radialGradient id="dialface" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#2a2530"/><stop offset=".7" stop-color="#121014"/><stop offset="1" stop-color="#060507"/></radialGradient><linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".4" stop-color="#9a7234"/><stop offset=".6" stop-color="#4a3418"/><stop offset="1" stop-color="#e6c27c"/></linearGradient></defs><circle class="face" cx="60" cy="60" r="58"/><circle class="bezel" cx="60" cy="60" r="58"/><circle class="tick" cx="60" cy="60" r="41"/><circle class="tick major" cx="60" cy="60" r="41"/><circle class="track" cx="60" cy="60" r="50"/><circle class="fill" id="ring-fill" cx="60" cy="60" r="50"/></svg>
+            <div class="ring-txt"><b id="ring-min">0</b><span id="ring-goal">of 10 min today</span></div>
+            <div class="streak"><b id="streak">0</b> day streak</div>
+          </div>
+        </section>
+        <button class="daily" id="daily"><div class="tk">
+          <div class="daily-cal" aria-hidden="true"><small id="daily-mon">DEC</small><b id="daily-day">11</b></div>
+          <div class="daily-txt"><small>Today's Piece</small><b id="daily-title">Eight bars, once</b><span id="daily-sub">A new piece every day. Play it to keep your streak.</span></div>
+          <div class="daily-st" id="daily-st"></div></div>
+        </button>
+        <button class="lib-card" id="open-lib">
+          <div class="lib-spines" aria-hidden="true"><i style="--h:88%;--c:#5b1f1c"></i><i style="--h:100%;--c:#1f2c45"></i><i style="--h:80%;--c:#2c3b26"></i><i style="--h:94%;--c:#4a3517"></i><i style="--h:84%;--c:#3a2140"></i><span class="lib-lean"></span></div>
+          <div class="lib-txt"><small>The Library</small><b>Real music, eight bars at a time</b><span id="lib-sum">Bach, Mozart, Beethoven, Chopin, Joplin and more. Or bring your own MusicXML.</span></div>
+          <span class="daily-go">Open →</span>
+        </button>
+        <button class="exam-card" id="open-exam">
+          <div class="exam-mini" id="exam-mini" aria-hidden="true"></div>
+          <div class="lib-txt"><small>Weekly Exam</small><b id="exam-title">Ten minutes, once a week</b><span id="exam-sub">Notes, three short pieces and rhythm, at a grade you choose.</span></div>
+          <span class="daily-go">Open →</span>
+        </button>
+        <section class="refresh" id="refresh" hidden></section>
+        <h3 class="sec">Practise <span id="mode-level"></span></h3>
+        <section class="modes">
+          <button class="mode" data-mode="rush">
+            <div class="mode-art rush-art"><span>&#xE0A4;</span><span>&#xE0A4;</span><span>&#xE0A4;</span></div>
+            <b>Note Rush</b><span>Sixty seconds. Name every note with your hands, as fast as you can.</span><em class="best" data-best="rush"></em>
+          </button>
+          <button class="mode" data-mode="flow">
+            <div class="mode-art flow-art"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+            <b>Flow</b><span>The music scrolls past at tempo with a metronome. Keep up and keep time.</span><em class="best" data-best="flow"></em>
+          </button>
+          <button class="mode" data-mode="practice">
+            <div class="mode-art prac-art"><span>&#xE0A3;</span><i></i></div>
+            <b>Practice</b><span>A page of music that waits for you. Find each note, then move on.</span><em class="best" data-best="practice"></em>
+          </button>
+        </section>
+        <h3 class="sec">Drills <span class="sec-sub">Short workouts beside the path</span></h3>
+        <section class="modes drills">
+          <button class="mode drill" data-drill="int">
+            <div class="mode-art int-art"><span>&#xE0A4;</span><span>&#xE0A4;</span><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M8 34 C 30 4, 70 4, 92 30" pathLength="100"/></svg><em>5th</em></div>
+            <b>Intervals</b><span>One note is named. Count the step to the gold one and play it.</span><em class="best" data-dbest="int"></em>
+          </button>
+          <button class="mode drill" data-drill="rhy">
+            <div class="mode-art rhy-art"><i></i><span>&#xE0A4;</span><span>&#xE0A4;</span><span>&#xE0A3;</span><span>&#xE0A4;</span><b></b></div>
+            <b>Rhythm</b><span>One line, no pitches. Tap the rhythm in time with the metronome.</span><em class="best" data-dbest="rhy"></em>
+          </button>
+          <button class="mode drill" data-drill="key">
+            <div class="mode-art key-art"><span class="clef">&#xE050;</span><span class="acc">&#xE262;</span><span class="acc">&#xE262;</span><span class="acc">&#xE262;</span><em>A major</em></div>
+            <b>Key Signatures</b><span>Sharps and flats at a glance. Play the home note of the key.</span><em class="best" data-dbest="key"></em>
+          </button>
+        </section>
+        <section class="links">
+          <button class="link-card guide-link" id="open-guide"><b>Note guide</b><span>Every note on the staff with its name. Tap to hear it.</span><span class="guide-sw" aria-hidden="true"><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i></span></button>
+          <button class="link-card" id="open-free"><b>Free practice</b><span>Choose clef, key, range and rhythm yourself.</span></button>
+          <button class="link-card" id="open-stats2"><b>Your progress</b><span id="stats-sum">Accuracy, speed and your weakest notes.</span></button>
+          <button class="link-card ward-link" id="open-wardrobe"><b>Dressing room <em class="nbadge" id="ward-new" hidden>New</em></b><span id="ward-sum">Halls, papers, inks and keys.</span><span class="ward-sw" id="ward-sw"></span></button>
+        </section>
+      </div>
+    </section>
+
+    <!-- Path -->
+    <section class="screen path" id="s-path" hidden>
+      <header class="bar"><button class="icon-btn" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="display">The Path</h2><button class="pill-btn place-btn" id="place-me" title="Two minutes of notes to find where you belong">Place me</button><span class="stars-total" id="stars-total"></span></header>
+      <div class="path-in" id="path-in"></div>
+    </section>
+
+    <!-- Library -->
+    <section class="screen lib" id="s-lib" hidden>
+      <header class="bar"><button class="icon-btn" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="display">The Library</h2><button class="pill-btn" id="lib-import" title="Import a .mxl or .musicxml file">Import MusicXML</button><span class="stars-total" id="lib-total"></span></header>
+      <input type="file" id="lib-file" accept=".mxl,.musicxml,.xml" hidden>
+      <div class="lib-in" id="lib-in"></div>
+    </section>
+
+    <!-- Dressing room -->
+    <section class="screen wardrobe" id="s-wardrobe" hidden>
+      <header class="bar"><button class="icon-btn" id="ward-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="display">Dressing Room</h2><span class="stars-total" id="ward-count"></span></header>
+      <div class="ward-in">
+        <div class="ward-stage" id="ward-stage">
+          <div class="paper ward-paper"><div class="sheet" id="ward-sheet"></div></div>
+          <div class="kb-wrap"><svg class="kb" id="ward-kb"></svg></div>
+        </div>
+        <div class="ward-side">
+          <nav class="ward-tabs" id="ward-tabs"></nav>
+          <div class="ward-grid" id="ward-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Play -->
+    <section class="screen play" id="s-play" hidden>
+      <header class="hud">
+        <button class="icon-btn" id="quit" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="hud-title"><small id="hud-mode">Note Rush</small><b id="hud-level">Middle C to G</b></div>
+        <div class="hud-stats" id="hud-stats"></div>
+        <button class="icon-btn miss-btn" id="report-miss" aria-label="Report a missed note" title="Didn't hear a note? Save the last 10 seconds" hidden><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>
+      </header>
+      <div class="progress"><i id="progress"></i></div>
+      <div class="stage" id="stage">
+        <div class="paper" id="paper"><div class="sheet" id="sheet"></div><div class="fx" id="fx"></div></div>
+        <div class="callout" id="callout"></div>
+      </div>
+      <div class="pre" id="pre" hidden></div>
+      <div class="kb-wrap play-kb"><svg class="kb" id="kb"></svg></div>
+    </section>
+
+  </main>
+
+  <!-- sheets -->
+  <dialog class="modal" id="m-level"><div class="modal-in" id="m-level-in"></div></dialog>
+  <dialog class="modal" id="m-results"><div class="modal-in results" id="m-results-in"></div></dialog>
+  <dialog class="modal" id="m-settings"><div class="modal-in" id="m-settings-in"></div></dialog>
+  <dialog class="modal wide" id="m-guide"><div class="modal-in guide" id="m-guide-in"></div></dialog>
+  <dialog class="modal wide" id="m-stats"><div class="modal-in" id="m-stats-in"></div></dialog>
+  <dialog class="modal" id="m-free"><div class="modal-in" id="m-free-in"></div></dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="../../assets/baki-account.js?v=1"></script>
+  <script type="module" src="js/main.js?v=15"></script>
+</body>
+</html>

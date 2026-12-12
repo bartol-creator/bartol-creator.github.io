@@ -1,0 +1,15 @@
+{
+  "name": "Prima Vista",
+  "short_name": "Prima Vista",
+  "description": "A piano sight-reading trainer. Play from your MIDI keyboard or acoustic piano.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08070a",
+  "theme_color": "#08070a",
+  "icons": [
+    { "src": "../../assets/icons/prima-vista.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
