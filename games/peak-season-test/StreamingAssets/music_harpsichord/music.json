@@ -1,0 +1,59 @@
+{
+ "tracks": [
+  {
+   "file": "first_chair.mp3",
+   "composer": "Peak Season (original)",
+   "piece": "First Chair",
+   "performer": "Harpsichord: VCSL French harpsichord samples",
+   "license": "Original composition for Peak Season; samples CC0 (Versilian Community Sample Library)",
+   "source": "https://github.com/sgossner/VCSL",
+   "seconds": 179,
+   "lively": false,
+   "role": "title"
+  },
+  {
+   "file": "bluebird_morning.mp3",
+   "composer": "Peak Season (original)",
+   "piece": "Bluebird Morning",
+   "performer": "Harpsichord: VCSL French harpsichord samples",
+   "license": "Original composition for Peak Season; samples CC0 (Versilian Community Sample Library)",
+   "source": "https://github.com/sgossner/VCSL",
+   "seconds": 164,
+   "lively": true,
+   "role": ""
+  },
+  {
+   "file": "sarabande_fallen_snow.mp3",
+   "composer": "Peak Season (original)",
+   "piece": "Sarabande for Fallen Snow",
+   "performer": "Harpsichord: VCSL French harpsichord samples",
+   "license": "Original composition for Peak Season; samples CC0 (Versilian Community Sample Library)",
+   "source": "https://github.com/sgossner/VCSL",
+   "seconds": 179,
+   "lively": false,
+   "role": ""
+  },
+  {
+   "file": "last_lift.mp3",
+   "composer": "Peak Season (original)",
+   "piece": "Last Lift",
+   "performer": "Harpsichord: VCSL French harpsichord samples",
+   "license": "Original composition for Peak Season; samples CC0 (Versilian Community Sample Library)",
+   "source": "https://github.com/sgossner/VCSL",
+   "seconds": 186,
+   "lively": false,
+   "role": "play"
+  },
+  {
+   "file": "powder_day.mp3",
+   "composer": "Peak Season (original)",
+   "piece": "Powder Day",
+   "performer": "Harpsichord: VCSL French harpsichord samples",
+   "license": "Original composition for Peak Season; samples CC0 (Versilian Community Sample Library)",
+   "source": "https://github.com/sgossner/VCSL",
+   "seconds": 155,
+   "lively": true,
+   "role": ""
+  }
+ ]
+}
